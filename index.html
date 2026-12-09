@@ -87,6 +87,8 @@ h1 { margin: 0; display: flex; align-items: center; gap: clamp(14px, 3vw, 24px);
 }
 .lead { margin: 0; max-width: 46ch; font-size: 1.05rem; padding-bottom: 4px; text-wrap: pretty; }
 .intro { display: grid; gap: 14px; justify-items: start; }
+.head-btns { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; }
+.head-btns > .card-btn { min-height: 30px; }
 .reset { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 30px; }
 .reset-btns { display: flex; gap: 8px; }
 .reset .ask { font: 700 0.9rem/1.2 var(--font-label); letter-spacing: 0.04em; }
@@ -145,6 +147,7 @@ img.card { display: block; width: auto; max-width: 100%; height: auto; max-heigh
 .card-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
 .card-row img.card { max-height: 260px; }
 img.card.survivor-card { max-height: 300px; }
+.card-row img.card.survivor-card { max-width: calc(50% - 5px); }
 
 /* The stat line reads like the bottom of an equipment card; dice, accuracy and damage are editable. */
 .statline { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-block: 2px solid var(--fg); }
@@ -203,8 +206,6 @@ img.card.survivor-card { max-height: 300px; }
 .die i { width: 5px; height: 5px; border-radius: 50%; background: var(--line); place-self: center; }
 .die.hit i { background: var(--c); }
 .dice-note { font: 600 0.95rem var(--font-label); letter-spacing: 0.02em; color: var(--muted); margin-left: 4px; }
-.turns { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; font: 700 0.85rem/1.2 var(--font-label); letter-spacing: 0.06em; text-transform: uppercase; color: var(--fg); }
-.turns .numwrap { width: 84px; }
 .summary { display: flex; flex-wrap: wrap; gap: 10px 28px; }
 .summary div { display: grid; gap: 2px; font: 600 0.8rem/1.2 var(--font-label); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .summary b { font: 900 1.9rem/1 var(--font-display); font-variant-numeric: tabular-nums; color: var(--fg); letter-spacing: 0.01em; }
@@ -219,7 +220,7 @@ img.card.survivor-card { max-height: 300px; }
   .details-btn { display: block; }
   .weapon:not(.open) .details { display: none; }
   /* Collapsed on a phone, a sheet is just the weapon name and its one-line summary. */
-  .weapon:not(.open) :is(.band-top, .pills, img.card, .statline, .modes, .dice, .turns) { display: none; }
+  .weapon:not(.open) :is(.band-top, .pills, img.card, .statline, .modes, .dice) { display: none; }
   .weapon:not(.open) .band { padding-block: 8px 6px; }
   .weapon:not(.open) .sheet { gap: 12px; padding-block: 12px 14px; }
   .summary { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 10px; }
@@ -263,6 +264,23 @@ select:focus-visible, input:focus-visible, button:focus-visible { outline: 3px s
 .plenty label { width: 170px; }
 .plenty label.off { opacity: 0.55; }
 
+/* Zombie cards: every card in card-number order, in a scrolling modal. */
+.zdlg { width: min(960px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 2px solid var(--fg); border-radius: 3px; background: var(--surface); color: var(--fg); }
+body:has(.zdlg[open]) { overflow: hidden; }
+.zdlg::backdrop { background: rgb(0 0 0 / 0.6); }
+.zdlg-inner { display: grid; grid-template-rows: auto 1fr; max-height: calc(100dvh - 28px); }
+.zdlg-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 2px solid var(--fg); }
+.zdlg-head h2 { margin: 0; font: 900 clamp(1.6rem, 5vw, 2.2rem)/1 var(--font-stencil); text-transform: uppercase; }
+.zdlg-body { overflow-y: auto; overscroll-behavior: contain; padding: 16px; display: grid; gap: 18px; }
+.zdlg-body p { margin: 0; }
+.zgrid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px 12px; }
+.zgrid li { display: grid; gap: 6px; justify-items: center; text-align: center; }
+.zgrid img { width: 100%; max-width: 180px; height: auto; border-radius: 8px; box-shadow: 0 2px 8px rgb(0 0 0 / 0.3); }
+.zgrid .cap { font: 600 0.85rem/1.25 var(--font-label); letter-spacing: 0.02em; color: var(--muted); }
+.zgrid .cap b { color: var(--fg); font-weight: 700; }
+.zdlg h3 { margin: 0; font: 800 1.15rem/1 var(--font-stencil); letter-spacing: 0.06em; text-transform: uppercase; }
+@media (max-width: 480px) { .zgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
 /* Head to head: always-dark band pinned to the bottom of the screen. */
 .compare {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
@@ -277,7 +295,7 @@ select:focus-visible, input:focus-visible, button:focus-visible { outline: 3px s
   padding-top: 10px; padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
-.bar-head { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 10px 20px; }
+.bar-head { display: grid; grid-template-columns: auto auto auto 1fr; align-items: center; gap: 10px 20px; }
 .bar-toggle {
   display: flex; align-items: center; gap: 9px; background: none; border: 0; padding: 6px 0; cursor: pointer; color: var(--fg);
   font: 900 1.45rem/1 var(--font-stencil); text-transform: uppercase; letter-spacing: 0.03em; white-space: nowrap;
@@ -303,9 +321,14 @@ select:focus-visible, input:focus-visible, button:focus-visible { outline: 3px s
 .q-name { font: 700 0.85rem/1.1 var(--font-label); letter-spacing: 0.08em; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .q-pct { font: 900 1.7rem/1 var(--font-display); font-variant-numeric: tabular-nums; color: var(--c); letter-spacing: 0.01em; }
 .bar-body { display: grid; gap: 12px; max-height: min(55vh, 520px); overflow-y: auto; overscroll-behavior: contain; padding-bottom: 4px; }
-@media (max-width: 640px) {
-  .bar-head { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 10px; }
+@media (max-width: 900px) {
+  .bar-head { grid-template-columns: auto auto minmax(0, 1fr); }
   .quick { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) {
+  .bar-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 10px; }
+  .bar-toggle { width: 100%; padding-block: 0; }
+  .quick { width: 100%; }
 }
 /* Small phones: tighten the band so the target controls and both odds fit. */
 @media (max-width: 480px) {
@@ -319,8 +342,12 @@ select:focus-visible, input:focus-visible, button:focus-visible { outline: 3px s
   .stat-val { font-size: 2rem; }
   .stat { padding-inline: 8px; }
 }
+@media (max-width: 480px) {
+  .target-ctl label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .target-ctl { letter-spacing: 0.04em; }
+}
 @media (max-width: 360px) {
-  .target-ctl label, #t-unit { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .target-ctl label, #t-unit, #n-unit { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
 .verdict { font-size: 1.05rem; margin: 0; max-width: 68ch; }
 .verdict strong.a { color: var(--a); } .verdict strong.b { color: var(--b); }
@@ -383,8 +410,11 @@ select:focus-visible, input:focus-visible, button:focus-visible { outline: 3px s
   <header>
     <h1><img class="game-art" src="zombicide-box.webp" alt="" width="280" height="274"><span class="h1-text"><span class="kicker">Zombicide 2nd Edition</span><span class="wordmark">Weapon<br>Odds</span></span></h1>
     <div class="intro">
-      <p class="lead">Set two loadouts side by side and see which one is more likely to clear the Zone in a single attack. Change the zombie count in the bar at the bottom of the screen.</p>
-      <div class="reset" id="reset" aria-live="polite"></div>
+      <p class="lead">Set two loadouts side by side and see which one is more likely to clear the Zone, in one attack or over a few turns. Change the zombie count and the number of turns in the bar at the bottom of the screen.</p>
+      <div class="head-btns">
+        <button type="button" class="card-btn" id="zombies-open" aria-haspopup="dialog">Zombie cards</button>
+        <div class="reset" id="reset" aria-live="polite"></div>
+      </div>
     </div>
   </header>
 
@@ -405,6 +435,13 @@ select:focus-visible, input:focus-visible, button:focus-visible { outline: 3px s
           <input type="number" id="target" min="1" max="30" value="2" inputmode="numeric">
           <button type="button" id="t-plus" aria-label="One more zombie">+</button>
           <span id="t-unit">zombies</span>
+        </div>
+        <div class="target-ctl turns-ctl" title="One attack a turn. Hits add up across turns.">
+          <label for="turns">In</label>
+          <button type="button" id="n-minus" aria-label="One fewer turn">−</button>
+          <input type="number" id="turns" min="1" max="10" value="1" inputmode="numeric">
+          <button type="button" id="n-plus" aria-label="One more turn">+</button>
+          <span id="n-unit">turn</span>
         </div>
         <div class="quick">
           <div class="q a" id="qa"><span class="q-name"></span><b class="q-pct"></b></div>
@@ -438,7 +475,7 @@ select:focus-visible, input:focus-visible, button:focus-visible { outline: 3px s
       </div>
       <div>
         <dt>Turns</dt>
-        <dd>How many turns repeats the attack once a turn. Dice and average hits add up, and at least 1 hit becomes <code>1 − (1 − P)^turns</code>, with re-rolls counted in each attack. Head to head stays on a single attack.</dd>
+        <dd>Turns repeat the attack once a turn, and hits add up across turns. Each attack gets its own re-rolls, used only while that attack is short of the zombies still standing. Set it next to the zombie count; both weapons and every number on the page use it.</dd>
       </div>
       <div>
         <dt>Survivors</dt>
@@ -459,6 +496,16 @@ select:focus-visible, input:focus-visible, button:focus-visible { outline: 3px s
     </a>
   </footer>
 </div>
+
+<dialog class="zdlg" id="zombies" aria-labelledby="zombies-title">
+  <div class="zdlg-inner">
+    <div class="zdlg-head">
+      <h2 id="zombies-title">Zombie cards</h2>
+      <button type="button" class="card-btn" id="zombies-close">Close</button>
+    </div>
+    <div class="zdlg-body" id="zombies-body"></div>
+  </div>
+</dialog>
 
 <script>
 // The 2nd edition core box roster, checked against the card sheet.
@@ -517,9 +564,10 @@ const TRAIT_HELP = {
 };
 
 const state = {
-  a: { preset: "Chainsaw", dice: 5, acc: 5, dmg: 2, dualOn: false, turns: 1 },
-  b: { preset: "Nailbat", dice: 2, acc: 3, dmg: 1, dualOn: false, turns: 1 },
+  a: { preset: "Chainsaw", dice: 5, acc: 5, dmg: 2, dualOn: false },
+  b: { preset: "Nailbat", dice: 2, acc: 3, dmg: 1, dualOn: false },
   target: 2,
+  turns: 1,
 };
 // Kept as text so a reset starts from a fresh copy.
 const DEFAULTS = JSON.stringify(state);
@@ -543,6 +591,32 @@ const SURVIVORS = {
   "Odin": [["B", "die:M"], ["R", "die:M"], ["R", "die:R"]],
   "Ostara": [["O", "die:R"], ["R", "roll:R"]],
   "Tiger Sam": [["B", "die:R"], ["O", "sniper"], ["R", "dmg:R"]],
+};
+// Skill rules from the back of each ID card. Kids can also use Slippery once per Turn.
+const KID = "Kid: can use the Slippery Skill once per Turn.";
+const SKILL_TEXT = {
+  Medic: "During each End Phase, for free, the Survivor and all other Survivors in the same Zone may heal 1 Wound. The Medic Survivor gains 1 AP for each Wound healed this way.",
+  Slippery: "The Survivor ignores Zombies while performing Move Actions, and does not spend extra Actions when Moving out of a Zone containing Zombies.",
+  Sniper: "The Survivor may freely choose the targets of all their Ranged Actions. Friendly Fire is ignored.",
+  Lucky: "For each Action the Survivor takes, they may reroll all dice an additional time.",
+  Ambidextrous: "The Survivor treats all weapons as if they had the Dual symbol.",
+  Shove: "Once during each of their Turns, the Survivor may select a Zone at Range 1 sharing a clear path with the Survivor's Zone. All Zombies in the Survivor's Zone are shoved to the selected Zone.",
+  Sprint: "Once during each of their Turns, the Survivor may spend 1 Move Action to move 2 or 3 Zones instead of 1.",
+};
+const back = (...xs) => xs.map(x => SKILL_TEXT[x] ? `${x}: ${SKILL_TEXT[x]}` : x).join(" ");
+const SURVIVOR_BACKS = {
+  "Amy": back("Medic"),
+  "Doug": back("Matching Set: Whenever an Equipment card with the Dual symbol is drawn during a Search Action, the Survivor can immediately take another card of the same type from the Equipment deck.", "Ambidextrous", "Slippery"),
+  "Elle": back("Sniper"),
+  "Josh": back("Slippery", "Lucky"),
+  "Ned": back("Shove"),
+  "Wanda": back("Sprint", "Slippery"),
+  "Bunny G": back(KID, "Lucky", "Jump: Once during each of their Turns, the Survivor may spend 1 Action to move 2 Zones, ignoring everything in the intervening Zone except for walls and closed doors. Movement penalties still apply."),
+  "Lili": back(KID, "Sprint"),
+  "Lou": back(KID, "Charge: During each of their turns, for free, the Survivor may Move up to 2 Zones to a Zone containing at least 1 Zombie. Normal Movement rules still apply.", "Medic"),
+  "Odin": back(KID),
+  "Ostara": back(KID, "Can Search more than once: The Survivor can Search multiple times per Turn, spending 1 Action for each Search Action.", "Slippery"),
+  "Tiger Sam": back(KID, "Sniper", "Shove"),
 };
 const LEVEL_NAMES = { B: "Blue", O: "Orange", R: "Red" };
 const SCOPE_NAMES = { C: "Combat", M: "Melee", R: "Ranged" };
@@ -583,16 +657,18 @@ function normalize(w) {
   if (!("bullets" in w)) { w.bullets = w.ammo === "Bullets" ? w.plenty || 0 : 0; w.shells = w.ammo === "Shells" ? w.plenty || 0 : 0; }
   delete w.plenty;
   if (!SURVIVORS[w.survivor]) { w.survivor = ""; w.skills = {}; }
-  w.turns = Math.min(MAX_TURNS, Math.max(1, parseInt(w.turns, 10) || 1));
+  delete w.turns;
 }
 [state.a, state.b].forEach(normalize);
-// Reset puts both loadouts and the zombie count back to how the page first opens. Which cards are
+state.turns = Math.min(MAX_TURNS, Math.max(1, parseInt(state.turns, 10) || 1));
+// Reset puts both loadouts, the zombie count and the turns back to how the page first opens. Which cards are
 // showing and whether the Head to head bar is open are left as they are.
 function resetAll() {
   const d = JSON.parse(DEFAULTS);
-  state.a = d.a; state.b = d.b; state.target = d.target; state.open = {};
+  state.a = d.a; state.b = d.b; state.target = d.target; state.turns = d.turns; state.open = {};
   [state.a, state.b].forEach(normalize);
   document.getElementById("target").value = state.target;
+  document.getElementById("turns").value = state.turns;
 }
 // Compares loadouts while ignoring key order and unset values (false, 0, "", empty skills).
 const canon = v => {
@@ -603,7 +679,7 @@ const canon = v => {
   }
   return v === false || v === 0 || v === "" || v == null ? undefined : v;
 };
-const loadoutJSON = (st = state) => JSON.stringify(canon({ a: st.a, b: st.b, target: st.target }));
+const loadoutJSON = (st = state) => JSON.stringify(canon({ a: st.a, b: st.b, target: st.target, turns: st.turns }));
 let resetAsking = false, defaultJSON = "";
 function renderReset(focusId) {
   const el = document.getElementById("reset");
@@ -653,29 +729,50 @@ const hitP = w => (7 - eff(w).acc) / 6;
 // while short of the hits you need.
 const plentyFor = w => w.ammo === "Bullets" ? w.bullets : w.ammo === "Shells" ? w.shells : 0;
 const rerolls = w => plentyFor(w) + (eff(w).lucky ? 1 : 0);
+// Chance that one roll of the weapon's dice scores exactly h hits, for h below cap; the last slot holds cap or more.
 // Roll 6: +1 die Combat. Each natural 6 adds a die, which can roll another 6. One die then yields a chain:
 // l - 1 sixes (all hits) and a last non-6 die that hits with chance q.
-function explodingAtLeast(n, p, k) {
-  const cap = Math.max(k, n) + 40, q = (p - 1 / 6) / (5 / 6);
-  const one = new Array(cap + 1).fill(0);
-  for (let l = 1; l <= cap; l++) {
-    const pl = (1 / 6) ** (l - 1) * (5 / 6);
-    one[l - 1] += pl * (1 - q);
-    if (l <= cap) one[Math.min(l, cap)] += pl * q;
-  }
+function hitDist(n, p, six, cap) {
+  let one;
+  if (six) {
+    const q = (p - 1 / 6) / (5 / 6), len = cap + 40;
+    one = new Array(cap + 1).fill(0);
+    for (let l = 1; l <= len; l++) {
+      const pl = (1 / 6) ** (l - 1) * (5 / 6);
+      one[Math.min(l - 1, cap)] += pl * (1 - q);
+      one[Math.min(l, cap)] += pl * q;
+    }
+  } else { one = new Array(cap + 1).fill(0); one[0] = 1 - p; one[Math.min(1, cap)] += p; }
   let dist = [1];
   for (let i = 0; i < n; i++) {
-    const next = new Array(Math.min(dist.length + cap, cap + 1)).fill(0);
+    const next = new Array(cap + 1).fill(0);
     dist.forEach((a, x) => { if (a) one.forEach((b, y) => { if (b) next[Math.min(x + y, cap)] += a * b; }); });
     dist = next;
   }
-  return Math.min(1, dist.slice(k).reduce((a, b) => a + b, 0));
+  return dist;
 }
-function chance(w, k) {
+// Chance to score at least k hits in total over a number of turns, one attack a turn. Within an attack you
+// re-roll only while it is short of the hits still needed, and a re-roll replaces the old result. With one
+// turn this is 1 - (1 - P)^(re-rolls + 1).
+function chance(w, k, turns = state.turns) {
   if (w.auto) return 1;
-  const n = totalDice(w), p = hitP(w), single = eff(w).six ? explodingAtLeast(n, p, k) : atLeast(n, p, k);
+  if (k <= 0) return 1;
+  const d = hitDist(totalDice(w), hitP(w), eff(w).six, k), r = rerolls(w);
+  // f[need] = chance to get `need` more hits with the turns left.
+  let f = new Array(k + 1).fill(0); f[0] = 1;
+  for (let t = 0; t < turns; t++) {
+    const g = new Array(k + 1).fill(0); g[0] = 1;
+    for (let need = 1; need <= k; need++) {
+      let short = 0; for (let h = 0; h < need; h++) short += d[h];
+      const miss = short ** r; // every earlier roll in this attack also came up short
+      let v = 1 - short * miss;
+      for (let h = 0; h < need; h++) v += miss * d[h] * f[need - h];
+      g[need] = v;
+    }
+    f = g;
+  }
   // Only a Molotov is certain: dice can always all miss, so keep rolled odds below 100%.
-  return Math.min(1 - (1 - single) ** (1 + rerolls(w)), 1 - 1e-12);
+  return Math.min(Math.max(f[k], 0), 1 - 1e-12);
 }
 function fmt(p) {
   if (p === 1) return "100%";
@@ -698,11 +795,11 @@ function renderWeapon(side) {
   const preset = PRESETS.find(p => p.name === w.preset);
   const e = eff(w), n = totalDice(w), p = hitP(w);
   // Turns repeat the same attack once a turn. Each attack keeps its own re-rolls.
-  const T = w.turns || 1, over = T > 1 ? ` in ${T} turns` : "";
+  const T = state.turns, over = T > 1 ? ` in ${T} turns` : "";
   const survOptions = `<option value="">None</option>` + Object.keys(SURVIVORS).map(name => `<option${name === w.survivor ? " selected" : ""}>${name}</option>`).join("");
   const skillRows = (SURVIVORS[w.survivor] || []).map(([lvl, code], i) => {
     const on = lvl === "B" || (w.skills || {})[i], applies = skillApplies(code, w.kind);
-    return `<label class="check skill${applies ? "" : " na"}" for="${side}-skill-${i}" title="${applies ? "" : "Doesn't change this weapon's attack"}">
+    return `<label class="check skill${applies ? "" : " na"}" for="${side}-skill-${i}" title="${[{ lucky: SKILL_TEXT.Lucky, sniper: SKILL_TEXT.Sniper, ambi: SKILL_TEXT.Ambidextrous }[code] || "", applies ? "" : "Doesn't change this weapon's attack."].filter(Boolean).join(" ")}">
       <input type="checkbox" id="${side}-skill-${i}" data-i="${i}"${on ? " checked" : ""}${lvl === "B" ? " disabled" : ""}>
       <span class="lvl lvl-${lvl}">${LEVEL_NAMES[lvl]}</span>${skillName(code)}</label>`;
   }).join("");
@@ -736,13 +833,10 @@ function renderWeapon(side) {
     ${preset && preset.modes.length > 1 ? `<div class="modes" role="group" aria-label="Attack with">${preset.modes.map(m =>
       `<button type="button" id="${side}-mode-${m.kind}" data-mode="${m.kind}" aria-pressed="${w.kind === m.kind}">${KIND_NAMES[m.kind]} · ${m.dice} ${m.dice === 1 ? "die" : "dice"} at ${m.acc}+</button>`).join("")}</div>` : ""}
     <div class="dice"${w.auto ? " hidden" : ""}>${[1, 2, 3, 4, 5, 6].map(f => dieSVG(f, f >= e.acc)).join("")}<span class="dice-note">${e.acc}+ hits · ${fmt(p)} a die</span></div>
-    <label class="turns" for="${side}-turns" title="One attack a turn, each with its own re-rolls"${w.auto ? " hidden" : ""}>How many turns?
-      <span class="numwrap"><input type="number" id="${side}-turns" min="1" max="${MAX_TURNS}" value="${T}" inputmode="numeric">${steps(`${side}-turns`, T, 1, MAX_TURNS, "turns")}</span>
-    </label>
     <div class="summary"${w.auto ? " hidden" : ""}>
       <div><b>${n * T}</b>dice rolled${over}</div>
       <div><b>${(n * p * T).toFixed(2)}</b>hits on average${over}</div>
-      <div><b>${fmt(Math.min(1 - (1 - chance(w, 1)) ** T, 1 - 1e-12))}</b>at least 1 hit${over}</div>
+      <div><b>${fmt(chance(w, 1))}</b>at least 1 hit${over}</div>
     </div>
     ${w.auto ? `<p class="auto-note">Discard it to kill every Actor in the target Zone, Survivors included. It kills Abominations too.</p>` : ""}
     <button type="button" class="details-btn" id="${side}-details" aria-expanded="${open}">${open ? "Close loadout" : "Edit dice, traits, Survivor"}</button>
@@ -766,8 +860,9 @@ function renderWeapon(side) {
       <div class="block-head surv-head"><label for="${side}-surv">Survivor
         <select id="${side}-surv">${survOptions}</select>
       </label>
-      ${w.survivor ? `<button type="button" class="card-btn" id="${side}-surv-card" aria-expanded="${!!state.showSurvCards}">${state.showSurvCards ? "Hide ID card" : "Show ID card"}</button>` : ""}</div>
-      ${w.survivor && state.showSurvCards ? `<img class="card survivor-card" src="cards/survivor-${cardSlug(w.survivor)}.webp" alt="${w.survivor} ID card" width="347" height="302">` : ""}
+      ${w.survivor ? `<button type="button" class="card-btn" id="${side}-surv-card" aria-expanded="${!!state.showSurvCards}">${state.showSurvCards ? "Hide ID cards" : "Show ID cards"}</button>` : ""}</div>
+      ${w.survivor && state.showSurvCards ? `<div class="card-row"><img class="card survivor-card" src="cards/survivor-${cardSlug(w.survivor)}.webp" alt="${w.survivor} ID card" width="347" height="302">
+        <img class="card survivor-card" src="cards/survivor-${cardSlug(w.survivor)}-back.webp" alt="Back of ${w.survivor}'s ID card: ${SURVIVOR_BACKS[w.survivor]}" width="347" height="302"></div>` : ""}
       ${w.survivor ? `<div class="skills">${skillRows}</div>
       <p class="hint">Blue skills are always on. Tick the Orange and Red skills ${w.survivor} has unlocked.${changed && !w.auto ? ` With this weapon: ${e.dice} ${e.dice === 1 ? "die" : "dice"} at ${e.acc}+, Damage ${e.dmg}${e.lucky ? ", 1 Lucky re-roll" : ""}${e.six ? ", each 6 adds a die" : ""}.` : ""}</p>` : `<p class="hint">Add a Survivor to count their combat skills.</p>`}
     </div>
@@ -780,7 +875,7 @@ function renderWeapon(side) {
           <span class="numwrap"><input type="number" id="${side}-${a.toLowerCase()}" min="0" max="6" value="${w[a.toLowerCase()]}">${steps(`${side}-${a.toLowerCase()}`, w[a.toLowerCase()], 0, 6, `Plenty of ${a}`)}</span>
         </label>`).join("")}
       </div>
-      <p class="hint">${w.auto ? "A Molotov doesn't roll, so these don't change it." : w.ammo ? `Each Plenty of ${w.ammo} re-rolls the whole attack once when it comes up short.${plentyFor(w) ? ` At least 1 hit goes from ${fmt(atLeast(n, p, 1))} to ${fmt(chance(w, 1))}.` : ""}` : "This weapon takes neither Bullets nor Shells, so these cards don't change it."}</p>
+      <p class="hint">${w.auto ? "A Molotov doesn't roll, so these don't change it." : w.ammo ? `Each Plenty of ${w.ammo} re-rolls the whole attack once when it comes up short.${plentyFor(w) ? ` At least 1 hit in one attack goes from ${fmt(atLeast(n, p, 1))} to ${fmt(chance(w, 1, 1))}.` : ""}` : "This weapon takes neither Bullets nor Shells, so these cards don't change it."}</p>
     </div>
     </div>
     </div>`;
@@ -814,9 +909,6 @@ function renderWeapon(side) {
   el.querySelectorAll(".skill input:not(:disabled)").forEach(inp => inp.addEventListener("change", () => {
     w.skills = { ...(w.skills || {}), [inp.dataset.i]: inp.checked }; update(inp.id);
   }));
-  el.querySelector(`#${side}-turns`).addEventListener("change", e => {
-    const v = parseInt(e.target.value, 10); w.turns = clamp(isNaN(v) ? w.turns : v, 1, MAX_TURNS); update(`${side}-turns`);
-  });
   for (const key of ["bullets", "shells"])
     el.querySelector(`#${side}-${key}`).addEventListener("change", e => {
       const v = parseInt(e.target.value, 10); w[key] = clamp(isNaN(v) ? w[key] : v, 0, 6); update(`${side}-${key}`);
@@ -844,6 +936,7 @@ function renderCompare() {
   document.getElementById("bar-toggle").setAttribute("aria-expanded", open);
   document.getElementById("bar-body").hidden = !open;
   document.getElementById("t-unit").textContent = state.target === 1 ? "zombie" : "zombies";
+  document.getElementById("n-unit").textContent = state.turns === 1 ? "turn" : "turns";
   const qa = chance(A, state.target), qb = chance(B, state.target);
   for (const [side, val, other] of [["a", qa, qb], ["b", qb, qa]]) {
     const el = document.getElementById("q" + side);
@@ -852,7 +945,8 @@ function renderCompare() {
     el.classList.toggle("win", val > other + 1e-9);
   }
   const na = totalDice(A), nb = totalDice(B);
-  const maxK = Math.max(na, nb, state.target);
+  // Over several turns the hit count can run long, so the table stops at 30 like the zombie count.
+  const maxK = Math.max(state.target, Math.min(30, Math.max(na, nb) * state.turns));
   document.getElementById("legA").textContent = label("a");
   document.getElementById("legB").textContent = label("b");
   let html = `<div class="row head"><div>Hits</div><div>Weapon A</div><div>Weapon B</div></div>`;
@@ -874,7 +968,7 @@ function renderCompare() {
   if (Math.abs(va - vb) < 1e-9) v = `Facing ${z}, the two weapons are dead even at ${fmt(va)}.`;
   else {
     const [win, ws, wv, lv] = va > vb ? ["a", label("a"), va, vb] : ["b", label("b"), vb, va];
-    v = `Facing ${z}, <strong class="${win}">${ws}</strong> kills ${k === 1 ? "it" : "them all"} in one attack ${fmt(wv)} of the time. The other weapon manages ${fmt(lv)}.`;
+    v = `Facing ${z}, <strong class="${win}">${ws}</strong> kills ${k === 1 ? "it" : "them all"} ${state.turns > 1 ? `within ${state.turns} turns` : "in one attack"} ${fmt(wv)} of the time. The other weapon manages ${fmt(lv)}.`;
   }
   const lo = Math.min(eff(A).dmg, eff(B).dmg), hi = Math.max(eff(A).dmg, eff(B).dmg);
   const extra = [hi >= 2 && lo < 2 ? "Brutes" : "", hi >= 3 && lo < 3 ? "Abominations" : ""].filter(Boolean);
@@ -889,6 +983,49 @@ function renderCompare() {
   document.getElementById("verdict").innerHTML = v;
 }
 
+// The 2nd edition core Zombie deck, #001 to #040, copied from the cards.
+// Counts run Blue, Yellow, Orange, Red. Rush cards spawn, then activate; Extra Activation cards spawn nothing.
+const ZOMBIE_CARDS = [
+  ["Walkers", [1, 2, 4, 6]], ["Walkers", [2, 3, 5, 7]], ["Walkers", [3, 5, 7, 9]], ["Walkers", [4, 6, 8, 10]],
+  ["Walker Rush!", [1, 2, 4, 6]], ["Walker Rush!", [2, 3, 5, 7]], ["Walker Rush!", [3, 5, 7, 9]], ["Walker Rush!", [4, 6, 8, 10]],
+  ["Brutes", [1, 1, 2, 3]], ["Brutes", [2, 3, 4, 4]], ["Brute Rush!", [0, 1, 2, 3]], ["Brute Rush!", [1, 2, 3, 4]],
+  ["Runners", [0, 1, 2, 3]], ["Runners", [1, 1, 2, 3]], ["Runners", [1, 2, 3, 4]], ["Runners", [2, 3, 4, 4]],
+  ["Abomination", [0, 1, 1, 1]], ["Abomination", [0, 1, 1, 1]], ["Walkers", [2, 4, 6, 8]], ["Walkers", [3, 5, 7, 9]],
+  ["Walkers", [4, 6, 8, 10]], ["Walkers", [6, 8, 10, 12]], ["Walker Rush!", [2, 4, 6, 8]], ["Walker Rush!", [3, 5, 7, 9]],
+  ["Walker Rush!", [4, 6, 8, 10]], ["Walker Rush!", [6, 8, 10, 12]], ["Brutes", [1, 2, 3, 4]], ["Brutes", [3, 4, 5, 6]],
+  ["Brute Rush!", [1, 2, 3, 4]], ["Brute Rush!", [2, 3, 4, 5]], ["Runners", [1, 2, 3, 4]], ["Runners", [1, 2, 3, 4]],
+  ["Runners", [2, 3, 4, 5]], ["Runners", [3, 4, 5, 6]], ["Abomination", [1, 1, 1, 1]], ["Abomination", [1, 1, 1, 1]],
+  ["Extra Activation", "Walkers"], ["Extra Activation", "Walkers"], ["Extra Activation", "Brutes"], ["Extra Activation", "Runners"],
+];
+const ABOMINATIONS = [
+  ["Abominacop", "abominacop", "The Abominacop goes first in Targeting Priority Order."],
+  ["Abominawild", "abominawild", "Molotov effects in the Abominawild's Zone only kill the Abominawild. Other Actors are not affected, and other related game effects are ignored."],
+  ["Hobomination", "hobomination", "Survivors cannot perform Combat Actions in the Hobomination's Zone."],
+  ["Patient 0", "patient-0", "No special rules."],
+];
+function zombieCardText(name, v) {
+  if (typeof v === "string") return `All ${v} at Yellow, Orange and Red; no one at Blue. One Extra Activation.`;
+  return `Blue ${v[0]}, Yellow ${v[1]}, Orange ${v[2]}, Red ${v[3]}.${name.endsWith("Rush!") ? " Spawn, then Activate." : ""}`;
+}
+function renderZombies() {
+  const body = document.getElementById("zombies-body");
+  if (body.childElementCount) return;
+  body.innerHTML = `<p>All 40 Zombie cards from the 2nd edition core box, in card-number order. Counts are listed Blue, Yellow, Orange, Red.</p>
+    <ol class="zgrid">${ZOMBIE_CARDS.map(([name, v], i) => {
+      const num = "#" + String(i + 1).padStart(3, "0"), text = zombieCardText(name, v);
+      return `<li><img src="cards/zombies/${String(i + 1).padStart(3, "0")}.webp" alt="${num} ${name} card. ${text}" width="234" height="360" loading="lazy">
+        <span class="cap"><b>${num} ${name}</b><br>${typeof v === "string" ? `All ${v} · not at Blue` : v.join(" / ")}</span></li>`;
+    }).join("")}</ol>
+    <h3>Abominations</h3>
+    <ul class="zgrid">${ABOMINATIONS.map(([name, slug, rule]) => `<li><img src="cards/zombies/${slug}.webp" alt="${name} card. ${rule}" width="234" height="360" loading="lazy">
+      <span class="cap"><b>${name}</b><br>${rule}</span></li>`).join("")}</ul>`;
+}
+const zDlg = document.getElementById("zombies");
+document.getElementById("zombies-open").addEventListener("click", () => { renderZombies(); zDlg.showModal(); });
+document.getElementById("zombies-close").addEventListener("click", () => zDlg.close());
+// A click on the dimmed backdrop closes it too.
+zDlg.addEventListener("click", e => { if (e.target === zDlg) zDlg.close(); });
+
 function update(focusId) {
   try { localStorage.setItem("zw-odds", JSON.stringify(state)); } catch (e) {}
   renderWeapon("a"); renderWeapon("b"); renderCompare(); renderReset();
@@ -899,6 +1036,15 @@ document.getElementById("target").addEventListener("change", e => {
   const v = parseInt(e.target.value, 10);
   state.target = clamp(isNaN(v) ? state.target : v, 1, 30); e.target.value = state.target; update("target");
 });
+document.getElementById("turns").value = state.turns;
+document.getElementById("turns").addEventListener("change", e => {
+  const v = parseInt(e.target.value, 10);
+  state.turns = clamp(isNaN(v) ? state.turns : v, 1, MAX_TURNS); e.target.value = state.turns; update("turns");
+});
+for (const [id, step] of [["n-minus", -1], ["n-plus", 1]])
+  document.getElementById(id).addEventListener("click", () => {
+    state.turns = clamp(state.turns + step, 1, MAX_TURNS); document.getElementById("turns").value = state.turns; update();
+  });
 for (const [id, step] of [["t-minus", -1], ["t-plus", 1]])
   document.getElementById(id).addEventListener("click", () => {
     state.target = clamp(state.target + step, 1, 30); document.getElementById("target").value = state.target; update();
