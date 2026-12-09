@@ -203,6 +203,8 @@ img.card.survivor-card { max-height: 300px; }
 .die i { width: 5px; height: 5px; border-radius: 50%; background: var(--line); place-self: center; }
 .die.hit i { background: var(--c); }
 .dice-note { font: 600 0.95rem var(--font-label); letter-spacing: 0.02em; color: var(--muted); margin-left: 4px; }
+.turns { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; font: 700 0.85rem/1.2 var(--font-label); letter-spacing: 0.06em; text-transform: uppercase; color: var(--fg); }
+.turns .numwrap { width: 84px; }
 .summary { display: flex; flex-wrap: wrap; gap: 10px 28px; }
 .summary div { display: grid; gap: 2px; font: 600 0.8rem/1.2 var(--font-label); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .summary b { font: 900 1.9rem/1 var(--font-display); font-variant-numeric: tabular-nums; color: var(--fg); letter-spacing: 0.01em; }
@@ -217,7 +219,7 @@ img.card.survivor-card { max-height: 300px; }
   .details-btn { display: block; }
   .weapon:not(.open) .details { display: none; }
   /* Collapsed on a phone, a sheet is just the weapon name and its one-line summary. */
-  .weapon:not(.open) :is(.band-top, .pills, img.card, .statline, .modes, .dice) { display: none; }
+  .weapon:not(.open) :is(.band-top, .pills, img.card, .statline, .modes, .dice, .turns) { display: none; }
   .weapon:not(.open) .band { padding-block: 8px 6px; }
   .weapon:not(.open) .sheet { gap: 12px; padding-block: 12px 14px; }
   .summary { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 10px; }
@@ -435,6 +437,10 @@ select:focus-visible, input:focus-visible, button:focus-visible { outline: 3px s
         <dd>Card counts belong to the Survivor and stay put when you switch weapons.</dd>
       </div>
       <div>
+        <dt>Turns</dt>
+        <dd>How many turns repeats the attack once a turn. Dice and average hits add up, and at least 1 hit becomes <code>1 − (1 − P)^turns</code>, with re-rolls counted in each attack. Head to head stays on a single attack.</dd>
+      </div>
+      <div>
         <dt>Survivors</dt>
         <dd>Pick a Survivor to add their skills. Blue skills always count; tick Orange and Red ones as they unlock. +1 die, +1 to dice roll, +1 damage, Lucky, Sniper, Ambidextrous and Roll 6: +1 die Combat all change the numbers. Skills don't apply to car attacks.</dd>
       </div>
@@ -511,13 +517,14 @@ const TRAIT_HELP = {
 };
 
 const state = {
-  a: { preset: "Chainsaw", dice: 5, acc: 5, dmg: 2, dualOn: false },
-  b: { preset: "Nailbat", dice: 2, acc: 3, dmg: 1, dualOn: false },
+  a: { preset: "Chainsaw", dice: 5, acc: 5, dmg: 2, dualOn: false, turns: 1 },
+  b: { preset: "Nailbat", dice: 2, acc: 3, dmg: 1, dualOn: false, turns: 1 },
   target: 2,
 };
 // Kept as text so a reset starts from a fresh copy.
 const DEFAULTS = JSON.stringify(state);
 try { const s = JSON.parse(localStorage.getItem("zw-odds")); if (s && s.a && s.b) Object.assign(state, s); } catch (e) {}
+const MAX_TURNS = 10;
 const CUSTOM_TRAITS = { kind: "M", noisy: false, door: "", ammo: "", dual: false, sniper: false, reload: false, range: "", auto: false };
 
 // Survivor skills that change an attack, from the 2nd edition ID cards. B = Blue (always on), O = Orange, R = Red.
@@ -576,6 +583,7 @@ function normalize(w) {
   if (!("bullets" in w)) { w.bullets = w.ammo === "Bullets" ? w.plenty || 0 : 0; w.shells = w.ammo === "Shells" ? w.plenty || 0 : 0; }
   delete w.plenty;
   if (!SURVIVORS[w.survivor]) { w.survivor = ""; w.skills = {}; }
+  w.turns = Math.min(MAX_TURNS, Math.max(1, parseInt(w.turns, 10) || 1));
 }
 [state.a, state.b].forEach(normalize);
 // Reset puts both loadouts and the zombie count back to how the page first opens. Which cards are
@@ -689,6 +697,8 @@ function renderWeapon(side) {
   const w = state[side], el = document.getElementById("w" + side);
   const preset = PRESETS.find(p => p.name === w.preset);
   const e = eff(w), n = totalDice(w), p = hitP(w);
+  // Turns repeat the same attack once a turn. Each attack keeps its own re-rolls.
+  const T = w.turns || 1, over = T > 1 ? ` in ${T} turns` : "";
   const survOptions = `<option value="">None</option>` + Object.keys(SURVIVORS).map(name => `<option${name === w.survivor ? " selected" : ""}>${name}</option>`).join("");
   const skillRows = (SURVIVORS[w.survivor] || []).map(([lvl, code], i) => {
     const on = lvl === "B" || (w.skills || {})[i], applies = skillApplies(code, w.kind);
@@ -726,10 +736,13 @@ function renderWeapon(side) {
     ${preset && preset.modes.length > 1 ? `<div class="modes" role="group" aria-label="Attack with">${preset.modes.map(m =>
       `<button type="button" id="${side}-mode-${m.kind}" data-mode="${m.kind}" aria-pressed="${w.kind === m.kind}">${KIND_NAMES[m.kind]} · ${m.dice} ${m.dice === 1 ? "die" : "dice"} at ${m.acc}+</button>`).join("")}</div>` : ""}
     <div class="dice"${w.auto ? " hidden" : ""}>${[1, 2, 3, 4, 5, 6].map(f => dieSVG(f, f >= e.acc)).join("")}<span class="dice-note">${e.acc}+ hits · ${fmt(p)} a die</span></div>
+    <label class="turns" for="${side}-turns" title="One attack a turn, each with its own re-rolls"${w.auto ? " hidden" : ""}>How many turns?
+      <span class="numwrap"><input type="number" id="${side}-turns" min="1" max="${MAX_TURNS}" value="${T}" inputmode="numeric">${steps(`${side}-turns`, T, 1, MAX_TURNS, "turns")}</span>
+    </label>
     <div class="summary"${w.auto ? " hidden" : ""}>
-      <div><b>${n}</b>dice rolled</div>
-      <div><b>${(n * p).toFixed(2)}</b>hits on average</div>
-      <div><b>${fmt(chance(w, 1))}</b>at least 1 hit</div>
+      <div><b>${n * T}</b>dice rolled${over}</div>
+      <div><b>${(n * p * T).toFixed(2)}</b>hits on average${over}</div>
+      <div><b>${fmt(Math.min(1 - (1 - chance(w, 1)) ** T, 1 - 1e-12))}</b>at least 1 hit${over}</div>
     </div>
     ${w.auto ? `<p class="auto-note">Discard it to kill every Actor in the target Zone, Survivors included. It kills Abominations too.</p>` : ""}
     <button type="button" class="details-btn" id="${side}-details" aria-expanded="${open}">${open ? "Close loadout" : "Edit dice, traits, Survivor"}</button>
@@ -801,6 +814,9 @@ function renderWeapon(side) {
   el.querySelectorAll(".skill input:not(:disabled)").forEach(inp => inp.addEventListener("change", () => {
     w.skills = { ...(w.skills || {}), [inp.dataset.i]: inp.checked }; update(inp.id);
   }));
+  el.querySelector(`#${side}-turns`).addEventListener("change", e => {
+    const v = parseInt(e.target.value, 10); w.turns = clamp(isNaN(v) ? w.turns : v, 1, MAX_TURNS); update(`${side}-turns`);
+  });
   for (const key of ["bullets", "shells"])
     el.querySelector(`#${side}-${key}`).addEventListener("change", e => {
       const v = parseInt(e.target.value, 10); w[key] = clamp(isNaN(v) ? w[key] : v, 0, 6); update(`${side}-${key}`);
